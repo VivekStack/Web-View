@@ -1035,6 +1035,10 @@ const server = http.createServer(async (req, res) => {
       serveStatic(res, path.join(__dirname, 'favicon.png'), 'image/png');
       return;
     }
+    if (urlObj.pathname === '/google7005c470b1c5ce65.html') {
+      serveStatic(res, path.join(__dirname, 'google7005c470b1c5ce65.html'), 'text/html; charset=utf-8');
+      return;
+    }
     if (urlObj.pathname === '/api/health') {
       sendJson(res, 200, {
         ok: true,

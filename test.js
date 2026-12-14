@@ -221,6 +221,10 @@ test('HTTP server integration: static, validation, real sites, failing source, c
     const appRes = await fetch(`${baseUrl}/app.js`);
     assert.equal(appRes.status, 200);
 
+    const gscVerifyRes = await fetch(`${baseUrl}/google7005c470b1c5ce65.html`);
+    assert.equal(gscVerifyRes.status, 200);
+    assert.equal((await gscVerifyRes.text()).trim(), 'google-site-verification: google7005c470b1c5ce65.html');
+
     // 2. Invalid links & SSRF targets rejected with 400
     const badRes = await fetch(`${baseUrl}/api/report?domain=localhost`);
     assert.equal(badRes.status, 400);
