@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+.moz-usage.json
+node_modules/
+*.log

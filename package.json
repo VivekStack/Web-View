@@ -1,0 +1,12 @@
+{
+  "name": "website-view",
+  "version": "1.0.0",
+  "description": "Free website report tool using Node.js 22+ and plain HTML, CSS, and JavaScript.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

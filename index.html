@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web View — Free Site Report</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    :root {
+      --bg-canvas: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 48%, #ecfeff 100%);
+      --bg-card: #ffffff;
+      --bg-muted: #f8fafc;
+      --border: #e6ebf5;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --indigo: #4f46e5;
+      --gradient-brand: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --green: #059669;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    section[id] {
+      scroll-margin-top: 90px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Full-width Website Top Header */
+    .site-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+
+    .search-form {
+      flex: 1 1 320px;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #dbe4f3;
+      border-radius: var(--radius-pill);
+      padding: 4px 4px 4px 15px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .search-form:focus-within {
+      border-color: #6366f1;
+      box-shadow: 0 4px 18px rgba(79, 70, 229, 0.14);
+    }
+
+    .search-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+
+    .domain-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      padding: 8px 6px 8px 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      min-height: 40px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--gradient-brand);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-export {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid #dbe4f3;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-export:hover {
+      background: #ffffff;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 28px 56px;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 4px 2px 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.79rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.is-cached {
+      background: #ecfdf5;
+      color: var(--green);
+      border-color: #bbf7d0;
+    }
+
+    .error-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .intro-note {
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Top 4 Pastel KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 144px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card.kpi-blue {
+      background: linear-gradient(155deg, #f8fbff 0%, #e6f0ff 100%);
+    }
+
+    .kpi-card.kpi-purple {
+      background: linear-gradient(155deg, #fbfaff 0%, #efe8ff 100%);
+    }
+
+    .kpi-card.kpi-mint {
+      background: linear-gradient(155deg, #f6fefb 0%, #dff9ee 100%);
+    }
+
+    .kpi-card.kpi-peach {
+      background: linear-gradient(155deg, #fffcf6 0%, #ffedd5 100%);
+    }
+
+    .kpi-card.kpi-cyan {
+      background: linear-gradient(155deg, #f5feff 0%, #d8f7f3 100%);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-icon-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-blue .kpi-icon-badge {
+      background: rgba(37, 99, 235, 0.14);
+      color: #2563eb;
+    }
+
+    .kpi-purple .kpi-icon-badge {
+      background: rgba(124, 58, 237, 0.14);
+      color: #7c3aed;
+    }
+
+    .kpi-mint .kpi-icon-badge {
+      background: rgba(5, 150, 105, 0.14);
+      color: #059669;
+    }
+
+    .kpi-peach .kpi-icon-badge {
+      background: rgba(217, 119, 6, 0.14);
+      color: #d97706;
+    }
+
+    .kpi-cyan .kpi-icon-badge {
+      background: rgba(13, 148, 136, 0.14);
+      color: #0d9488;
+    }
+
+    .kpi-icon-badge svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .kpi-value {
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      text-align: center;
+      margin: 4px 0;
+      position: relative;
+      z-index: 1;
+      word-break: break-word;
+    }
+
+    .kpi-value.is-muted {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .kpi-sub {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.35;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-country-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .kpi-select {
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #a7f3d0;
+      background: rgba(255, 255, 255, 0.9);
+      color: #065f46;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .kpi-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 36px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Grid & Panels */
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .panel+.panel {
+      margin-top: 18px;
+    }
+
+    .col-stack .panel+.panel {
+      margin-top: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .panel-icon.icon-green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .panel-icon.icon-blue {
+      background: #dbeafe;
+      color: var(--blue);
+    }
+
+    .panel-icon.icon-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .panel-icon.icon-purple {
+      background: #ede9fe;
+      color: #7c3aed;
+    }
+
+    .panel-icon.icon-cyan {
+      background: #cffafe;
+      color: #0891b2;
+    }
+
+    .panel-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .panel-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge-indigo {
+      background: #eef2ff;
+      color: var(--indigo);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    /* Speed Mobile vs Desktop Card */
+    .speed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .speed-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfcfe;
+    }
+
+    .speed-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .speed-box-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .speed-score {
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: #eef2ff;
+      color: var(--indigo);
+    }
+
+    .speed-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .speed-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .speed-row strong {
+      color: var(--text);
+    }
+
+    /* Site Audit & On-Page Overview Chips */
+    .check-group-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+    .check-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.81rem;
+    }
+
+    .check-chip-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .check-chip-val {
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .check-chip-val.ok {
+      color: var(--green);
+    }
+
+    .check-chip-val.warn {
+      color: var(--amber);
+    }
+
+    .check-chip-val.bad {
+      color: var(--red);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Keywords & Content Ideas */
+    .kw-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: #eef4ff;
+      border: 1px solid #dbe7fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .kw-chip-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: #ffffff;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+    }
+
+    .kw-group-block+.kw-group-block {
+      margin-top: 12px;
+    }
+
+    .kw-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+
+    .ideas-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .idea-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .idea-kw {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: #eef2ff;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 5px;
+    }
+
+    .idea-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .idea-angle {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Google SERP & Social Share Previews */
+    .preview-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-input,
+    .textarea-input,
+    .select-input {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .textarea-input {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    /* Phase 1 Site Crawl Panel */
+    .crawl-summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sev-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sev-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sev-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .problem-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 15px;
+      background: #fbfcfe;
+    }
+
+    .problem-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .problem-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .problem-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sev-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .sev-high {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .sev-medium {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .sev-low {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .problem-page {
+      font-size: 0.8rem;
+      color: var(--blue);
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+
+    .problem-detail {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .problem-fix {
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .est-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: #ede9fe;
+      color: #6d28d9;
+      margin-left: 4px;
+    }
+
+    /* Compare & Generators */
+    .compare-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .code-output {
+      width: 100%;
+      min-height: 190px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+    }
+
+    .gen-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Browser-only CSV Tools */
+    .csv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .drop-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drop-box.drag-over {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .drop-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .drop-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .file-input {
+      font-size: 0.82rem;
+      max-width: 100%;
+    }
+
+    .csv-result {
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+
+    .chart-empty {
+      padding: 22px 16px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #eef2f7;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    /* Print / Client PDF Report Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+
+      .site-header {
+        position: static;
+        background: #ffffff;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .search-form,
+      .header-actions,
+      .tabs,
+      .sev-filters,
+      #tools-section,
+      #csv-section,
+      .preview-inputs,
+      .intro-note,
+      .footer-note {
+        display: none !important;
+      }
+
+      .page-wrap {
+        padding: 12px 0;
+        max-width: 100%;
+      }
+
+      .panel,
+      .kpi-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .main-grid,
+      .gen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .top-bar {
+        padding: 12px 14px;
+      }
+
+      .page-wrap {
+        padding: 8px 12px 36px;
+      }
+
+      .search-form {
+        flex: 1 1 100%;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .speed-grid,
+      .check-chip-grid,
+      .ideas-list,
+      .csv-grid,
+      .compare-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="top-bar">
+      <div class="brand-group">
+        <img class="brand-logo-img" src="/logo.png" alt="Web View logo">
+        <div>
+          <h1 class="brand-title">Web View</h1>
+          <p class="brand-sub">Get detailed SEO insights for your website</p>
+        </div>
+      </div>
+
+      <form id="lookup-form" class="search-form" novalidate>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <input id="domain-input" class="domain-input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+          placeholder="Enter any website link (e.g. stripe.com)" aria-label="Website domain or link">
+        <button id="submit-btn" class="btn-primary" type="submit">Check site &#8594;</button>
+      </form>
+
+      <div class="header-actions">
+        <button id="pdf-btn" class="btn-export" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span>Download PDF</span>
+        </button>
+        <button id="export-btn" class="btn-export" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Export JSON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <main>
+      <div class="status-strip">
+        <span id="active-domain-badge" class="status-pill">No site loaded</span>
+        <span id="cache-badge" class="status-pill is-cached" hidden>Cached (24h)</span>
+      </div>
+
+      <div id="error-banner" class="error-banner" role="alert"></div>
+
+      <div id="intro-note" class="intro-note">
+        Enter any public website link above to check Domain Rating, overall &amp; country popularity rank, domain age,
+        mobile &amp; desktop speed, site audit, on-page SEO, 1–4 word keywords, compare tools, generators, and client
+        PDF download.
+      </div>
+
+      <!-- Top 4 KPI Score Cards -->
+      <section id="overview-section" class="kpi-grid" aria-label="Scores">
+        <article class="kpi-card kpi-blue">
+          <div class="kpi-head">
+            <span class="kpi-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0" />
+              </svg>
+            </span>
+            <span class="kpi-label">Domain Rating</span>
+          </div>
+          <div id="kpi-dr-value" class="kpi-value is-muted">Not available</div>
+          <div class="kpi-sub">
+            <a href="https://ahrefs.com/" target="_blank" rel="noopener noreferrer">Domain Rating by Ahrefs</a>
+          </div>
+          <svg class="kpi-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,32 Q45,10 95,25 T200,14 L200,40 L0,40 Z" fill="#93c5fd" opacity="0.35" />
+            <path d="M0,32 Q45,10 95,25 T200,14" fill="none" stroke="#3b82f6" stroke-width="2" />
+          </svg>
+        </article>
+
+        <article class="kpi-card kpi-mint">
+          <div class="kpi-head">
+            <span class="kpi-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M14 7h7v7" />
+              </svg>
+            </span>
+            <span class="kpi-label">Popularity Rank</span>
+          </div>
+          <div id="kpi-tranco-value" class="kpi-value is-muted">Not available</div>
+          <div class="kpi-country-wrap">
+            <select id="rank-country-select" class="kpi-select" aria-label="Select country for popularity rank">
+              <option value="GLOBAL">Global (All)</option>
+              <option value="US">United States (US)</option>
+              <option value="IN">India (IN)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="AU">Australia (AU)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="FR">France (FR)</option>
+              <option value="JP">Japan (JP)</option>
+              <option value="BR">Brazil (BR)</option>
+              <option value="SG">Singapore (SG)</option>
+            </select>
+          </div>
+          <div id="kpi-tranco-sub" class="kpi-sub">Global rank &#8226; Rank, NOT visitors</div>
+          <svg class="kpi-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,28 Q55,14 115,24 T200,18 L200,40 L0,40 Z" fill="#6ee7b7" opacity="0.35" />
+          </svg>
+        </article>
+
+        <article class="kpi-card kpi-peach">
+          <div class="kpi-head">
+            <span class="kpi-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+            </span>
+            <span class="kpi-label">Domain Age</span>
+          </div>
+          <div id="kpi-age-value" class="kpi-value is-muted">Not available</div>
+          <div id="kpi-age-sub" class="kpi-sub">Registration date via RDAP</div>
+          <svg class="kpi-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,33 Q55,22 120,26 T200,19 L200,40 L0,40 Z" fill="#fdba74" opacity="0.35" />
+          </svg>
+        </article>
+
+        <article class="kpi-card kpi-cyan">
+          <div class="kpi-head">
+            <span class="kpi-icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="7" y="2" width="10" height="20" rx="2" />
+                <path d="M12 18h.01" />
+              </svg>
+            </span>
+            <span class="kpi-label">Speed (Mobile / Desktop)</span>
+          </div>
+          <div id="kpi-psi-value" class="kpi-value is-muted">Not available</div>
+          <div id="kpi-psi-sub" class="kpi-sub">Google PageSpeed Insights</div>
+          <svg class="kpi-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,34 Q50,24 100,20 T200,10 L200,40 L0,40 Z" fill="#5eead4" opacity="0.4" />
+            <path d="M0,34 Q50,24 100,20 T200,10" fill="none" stroke="#10b981" stroke-width="2" />
+          </svg>
+        </article>
+      </section>
+
+      <!-- Balanced Two-Column Core Panels -->
+      <div class="main-grid">
+        <!-- Left Column: Speed + Audit/On-Page Summary -->
+        <div class="col-stack">
+          <section id="speed-section" class="panel" aria-labelledby="speed-heading">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-icon icon-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                </span>
+                <div>
+                  <h2 id="speed-heading" class="panel-title">Speed: Mobile &amp; Desktop</h2>
+                  <p class="panel-subtitle" style="margin:0;">Performance, LCP, CLS, page size, and INP (real user data
+                    only).</p>
+                </div>
+              </div>
+              <span id="speed-status-badge" class="badge">Waiting for site</span>
+            </div>
+
+            <div class="speed-grid">
+              <div class="speed-box">
+                <div class="speed-box-head">
+                  <span class="speed-box-title">Mobile</span>
+                  <span id="mob-score" class="speed-score">N/A</span>
+                </div>
+                <div class="speed-metrics">
+                  <div class="speed-row"><span>LCP</span><strong id="mob-lcp">Not available</strong></div>
+                  <div class="speed-row"><span>CLS</span><strong id="mob-cls">Not available</strong></div>
+                  <div class="speed-row"><span>Page size</span><strong id="mob-size">Not available</strong></div>
+                  <div class="speed-row"><span>INP (real users)</span><strong id="mob-inp">Not available</strong></div>
+                </div>
+              </div>
+
+              <div class="speed-box">
+                <div class="speed-box-head">
+                  <span class="speed-box-title">Desktop</span>
+                  <span id="desk-score" class="speed-score">N/A</span>
+                </div>
+                <div class="speed-metrics">
+                  <div class="speed-row"><span>LCP</span><strong id="desk-lcp">Not available</strong></div>
+                  <div class="speed-row"><span>CLS</span><strong id="desk-cls">Not available</strong></div>
+                  <div class="speed-row"><span>Page size</span><strong id="desk-size">Not available</strong></div>
+                  <div class="speed-row"><span>INP (real users)</span><strong id="desk-inp">Not available</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="audit-summary-section" class="panel" aria-labelledby="audit-summary-heading">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-icon icon-green" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                </span>
+                <h2 id="audit-summary-heading" class="panel-title">Site Audit &amp; On-Page Summary</h2>
+              </div>
+              <span id="audit-summary-badge" class="badge">Waiting for site</span>
+            </div>
+
+            <div class="check-group-title">Site Audit</div>
+            <div id="site-audit-chips" class="check-chip-grid">
+              <div class="check-chip"><span class="check-chip-name">robots.txt</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Sitemap</span><span class="check-chip-val">—</span>
+              </div>
+              <div class="check-chip"><span class="check-chip-name">Canonical tags</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Broken links</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Redirects</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">HTTPS</span><span class="check-chip-val">—</span>
+              </div>
+              <div class="check-chip"><span class="check-chip-name">Schema</span><span class="check-chip-val">—</span>
+              </div>
+            </div>
+
+            <div class="check-group-title">On-Page Check (Home Page)</div>
+            <div id="onpage-chips" class="check-chip-grid">
+              <div class="check-chip"><span class="check-chip-name">Title</span><span class="check-chip-val">—</span>
+              </div>
+              <div class="check-chip"><span class="check-chip-name">Description</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Headings</span><span class="check-chip-val">—</span>
+              </div>
+              <div class="check-chip"><span class="check-chip-name">Image alt text</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Internal links</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">URL structure</span><span
+                  class="check-chip-val">—</span></div>
+              <div class="check-chip"><span class="check-chip-name">Keyword density</span><span
+                  class="check-chip-val">—</span></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Keywords & Ideas + Extra SEO Tools -->
+        <div class="col-stack">
+          <section id="keywords-section" class="panel" aria-labelledby="kw-heading">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-icon icon-amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path
+                      d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z" />
+                  </svg>
+                </span>
+                <div>
+                  <h2 id="kw-heading" class="panel-title">Keywords &amp; Content Ideas</h2>
+                  <p class="panel-subtitle" style="margin:0;">1, 2, 3, and 4 word keywords + ideas with no search volume
+                    data</p>
+                </div>
+              </div>
+              <div class="tabs" role="tablist">
+                <button id="tab-kw-btn" class="tab-btn active" type="button" role="tab" aria-selected="true">&#9733; Top
+                  Keywords</button>
+                <button id="tab-ideas-btn" class="tab-btn" type="button" role="tab" aria-selected="false">&#10022;
+                  Content Ideas</button>
+              </div>
+            </div>
+
+            <div id="kw-panel">
+              <div id="kw-len-filters" class="sev-filters" hidden>
+                <button class="sev-btn active" type="button" data-kwlen="all">All (1–4 words)</button>
+                <button class="sev-btn" type="button" data-kwlen="1">1 Word</button>
+                <button class="sev-btn" type="button" data-kwlen="2">2 Words</button>
+                <button class="sev-btn" type="button" data-kwlen="3">3 Words</button>
+                <button class="sev-btn" type="button" data-kwlen="4">4 Words</button>
+              </div>
+              <div id="kw-table-wrap" class="table-wrap">
+                <div class="chart-empty">Run a site report to extract 1, 2, 3, and 4 word keywords found on the home
+                  page.</div>
+              </div>
+            </div>
+
+            <div id="ideas-panel" hidden>
+              <p id="ideas-note" class="panel-subtitle">
+                Content ideas built from your home page keywords. <strong>Labeled as ideas with no search volume
+                  data.</strong>
+              </p>
+              <div id="ideas-list" class="ideas-list"></div>
+            </div>
+          </section>
+
+          <section id="tools-section" class="panel" aria-labelledby="tools-heading">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-icon icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </span>
+                <h2 id="tools-heading" class="panel-title">Extra SEO Tools</h2>
+              </div>
+              <div class="tabs" role="tablist">
+                <button id="tab-tool-compare" class="tab-btn active" type="button" role="tab"
+                  aria-selected="true">Compare Two Sites</button>
+                <button id="tab-tool-gen" class="tab-btn" type="button" role="tab" aria-selected="false">SEO
+                  Generators</button>
+              </div>
+            </div>
+
+            <div id="tool-compare-panel">
+              <p class="panel-subtitle">Compare scores, mobile/desktop speed, and top page keywords side by side.</p>
+              <form id="compare-form" class="compare-form" novalidate>
+                <input id="cmp-domain-a" class="text-input" type="text" placeholder="Website A (e.g. stripe.com)"
+                  aria-label="Website A">
+                <input id="cmp-domain-b" class="text-input" type="text" placeholder="Website B (e.g. paypal.com)"
+                  aria-label="Website B">
+                <button id="cmp-btn" class="btn-primary" type="submit">Compare</button>
+              </form>
+              <div id="cmp-result" class="table-wrap">
+                <div class="chart-empty">Enter two public websites above to compare them side by side.</div>
+              </div>
+            </div>
+
+            <div id="tool-gen-panel" hidden>
+              <div class="sev-filters">
+                <button class="sev-btn active" type="button" data-gen="meta">Meta Tags</button>
+                <button class="sev-btn" type="button" data-gen="robots">robots.txt</button>
+                <button class="sev-btn" type="button" data-gen="sitemap">XML Sitemap</button>
+                <button class="sev-btn" type="button" data-gen="schema">Schema JSON-LD</button>
+              </div>
+
+              <div class="gen-grid">
+                <div id="gen-inputs" class="preview-inputs"></div>
+                <div>
+                  <textarea id="gen-output" class="code-output" readonly aria-label="Generated SEO code"></textarea>
+                  <div class="gen-actions">
+                    <button id="gen-copy-btn" class="btn-export" type="button">Copy code</button>
+                    <button id="gen-download-btn" class="btn-export" type="button">Download file</button>
+                    <span id="gen-status" class="badge badge-green" hidden>Copied!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Phase 1: Full 25-Page Site Crawl Details -->
+      <section id="crawl-section" class="panel" aria-labelledby="crawl-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-icon icon-purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+              </svg>
+            </span>
+            <div>
+              <h2 id="crawl-heading" class="panel-title">Full Site Audit &amp; On-Page Crawl (Up to 25 Pages)</h2>
+              <p id="crawl-subtitle" class="panel-subtitle" style="margin:0;">
+                Obeys robots.txt, crawls slowly, and lists every problem as High, Medium, or Low with how to fix it.
+              </p>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button id="tab-crawl-problems" class="tab-btn active" type="button" role="tab"
+              aria-selected="true">Problems</button>
+            <button id="tab-crawl-pages" class="tab-btn" type="button" role="tab" aria-selected="false">Crawled
+              Pages</button>
+          </div>
+        </div>
+
+        <div id="crawl-summary-row" class="crawl-summary-row">
+          <span class="badge">Waiting for site</span>
+        </div>
+
+        <div id="crawl-problems-panel">
+          <div id="crawl-sev-filters" class="sev-filters" hidden>
+            <button class="sev-btn active" type="button" data-sev="All">All</button>
+            <button class="sev-btn" type="button" data-sev="High">High</button>
+            <button class="sev-btn" type="button" data-sev="Medium">Medium</button>
+            <button class="sev-btn" type="button" data-sev="Low">Low</button>
+          </div>
+          <div id="crawl-problems-list" class="problem-list">
+            <div class="chart-empty">Enter a site link above to crawl up to 25 pages and view High, Medium, and Low
+              issues.</div>
+          </div>
+        </div>
+
+        <div id="crawl-pages-panel" hidden>
+          <div id="crawl-pages-wrap" class="table-wrap">
+            <div class="chart-empty">No pages crawled yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Site Owner CSV Tools -->
+      <section id="csv-section" class="panel" aria-labelledby="csv-heading">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-icon icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+              </svg>
+            </span>
+            <h2 id="csv-heading" class="panel-title">Site Owner Tools (Private CSV)</h2>
+          </div>
+          <span class="badge badge-green">Opened in browser — never uploaded</span>
+        </div>
+        <p class="panel-subtitle">
+          Open your Google Search Console or Google Analytics 4 CSV exports. Your files stay on your device.
+        </p>
+
+        <div class="csv-grid">
+          <div id="gsc-drop" class="drop-box">
+            <h3 class="drop-title">Google Search Console (Queries)</h3>
+            <p class="drop-desc">Finds keywords in position 4–20 sorted by Impressions — your best chances for more
+              traffic.</p>
+            <input id="gsc-file" class="file-input" type="file" accept=".csv,text/csv"
+              aria-label="Open Google Search Console Queries CSV">
+            <div id="gsc-result" class="csv-result"></div>
+          </div>
+
+          <div id="ga4-drop" class="drop-box">
+            <h3 class="drop-title">Google Analytics 4 (Pages)</h3>
+            <p class="drop-desc">Shows pages with the highest Bounce rate so you know what to improve first.</p>
+            <input id="ga4-file" class="file-input" type="file" accept=".csv,text/csv"
+              aria-label="Open Google Analytics 4 Pages CSV">
+            <div id="ga4-result" class="csv-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        Web View — Free site insights. All outside page text is displayed safely as plain text.
+      </footer>
+    </main>
+  </div>
+
+  <script src="/csv.js"></script>
+  <script src="/app.js"></script>
+</body>
+
+</html>
