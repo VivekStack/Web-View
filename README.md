@@ -36,7 +36,6 @@ Fill in the three free keys in `.env` (kept only on the server):
    - Register the single IPv4 address of the server that will call Open PageRank (your current IP while testing locally, or your server's static IP when online).
 
 3. **`PAGESPEED_KEY` (Google PageSpeed Insights API v5)**
-   - Open [Google Cloud Console](https://console.cloud.google.com/), create or select a project, and enable the **PageSpeed Insights API**.
    - Go to **APIs & Services → Credentials → Create credentials → API key**.
    - Restrict the key to the **PageSpeed Insights API** for safety.
 
@@ -50,7 +49,7 @@ Fill in the three free keys in `.env` (kept only on the server):
 node server.js
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open https://web-vieww.netlify.app/ in your browser.
 
 To run the automated test suite:
 
